@@ -38,9 +38,11 @@ function jatek(elem) {
 
     if (tePontod.textContent === "10") {
         alert("Nyertél!");
+        ujra();
     }
     else if (gepPontja.textContent === "10") {
         alert("A gép nyert!");
+        ujra();
     }
 }
 
