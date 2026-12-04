@@ -1,4 +1,10 @@
+let felhasznalok = [
+    { nev: "superadmin", email: "superadmin@admin.hu", nyeresSzam: 0 }
+];
+let aktivFelhasznalo = null;
+
 function jatek(elem) {
+    
     document.querySelectorAll(".jatekos-valasztas").forEach((kep) => {
         kep.classList.toggle("kivalasztott", kep.dataset.valasztas === elem);
     });
@@ -36,27 +42,59 @@ function jatek(elem) {
         pontElem.textContent = Number(pontElem.textContent) + 1;
     }
 
-    if (tePontod.textContent === "10") {
-        alert("Nyertél!");
+    if (document.getElementById("tePontod").textContent === "10") {
+        aktivFelhasznalo.nyeresSzam += 1;
         ujra();
+        eredmenyElem.textContent = "Megnyerted a játékot!";
     }
-    else if (gepPontja.textContent === "10") {
-        alert("A gép nyert!");
+    else if (document.getElementById("gepPontja").textContent === "10") {
         ujra();
+        eredmenyElem.textContent = "A gép nyert!";
     }
 }
 
 function regisztracio(event) {
     event.preventDefault();
 
-    let nev = document.getElementById("nev").value;
+    const nev = document.getElementById("nev").value;
+    const email = document.getElementById("email").value;
+    const muvelet = event.submitter?.value;
 
-    document.getElementById("jatekosNev").innerText =
-        nev + " pontja";
+    try {
+        if (muvelet === "regisztracio") {
+            if (felhasznalok.some((felhasznalo) => felhasznalo.nev === nev)) {
+                throw new Error("Ez a név már regisztrálva van.");
+            }
+            if (felhasznalok.some((felhasznalo) => felhasznalo.email === email)) {
+                throw new Error("Ez az e-mail cím már regisztrálva van.");
+            }
 
+            aktivFelhasznalo = { nev, email, nyeresSzam: 0 };
+            felhasznalok.push(aktivFelhasznalo);
+        } else if (muvelet === "belepes") {
+            const felhasznalo = felhasznalok.find(
+                (felhasznalo) => felhasznalo.nev === nev && felhasznalo.email === email
+            );
+
+            if (!felhasznalo) {
+                throw new Error("A megadott névvel és e-mail címmel nincs regisztrált felhasználó.");
+            }
+
+            aktivFelhasznalo = felhasznalo;
+        } else {
+            throw new Error("Ismeretlen művelet.");
+        }
+    } catch (error) {
+        document.getElementById("uzenet").textContent =
+            error instanceof Error ? error.message : "Váratlan hiba történt.";
+        return false;
+    }
+
+    document.getElementById("uzenet").textContent = "";
+    document.getElementById("jatekosNev").innerText = `${nev} pontja`;
     document.getElementById("regisztracio").style.display = "none";
-
     document.getElementById("main").style.display = "block";
+    return false;
 }
 
 function ujra() {
@@ -66,4 +104,11 @@ function ujra() {
     document.querySelectorAll(".jatekos-valasztas").forEach((kep) => {
         kep.classList.remove("kivalasztott");
     });
+}
+
+function visszaAMenube() {
+    ujra();
+    aktivFelhasznalo = null;
+    document.getElementById("main").style.display = "none";
+    document.getElementById("regisztracio").style.display = "flex";
 }

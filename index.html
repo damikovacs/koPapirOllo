@@ -9,7 +9,7 @@
 </head>
 <body>
     <form id="regisztracio" onsubmit="return regisztracio(event)">
-        <label>Játékosnév:</label>
+        <label for="nev">Játékosnév:</label>
         <input
             id="nev"
             type="text"
@@ -22,8 +22,9 @@
 
         <br><br>
 
-        <label>E-mail cím:</label>
+        <label for="email">E-mail cím:</label>
         <input
+            id="email"
             type="email"
             title="Adj meg egy érvényes e-mail címet!"
             required
@@ -31,7 +32,9 @@
 
         <br><br>
 
-        <button type="submit">Játék indítása</button>
+        <button type="submit" value="regisztracio">Regisztráció</button>
+        <button type="submit" value="belepes">Belépés</button>
+        <p id="uzenet" aria-live="polite"></p>
     </form>
 
     <div id="main" class="main" style="display: none;">
@@ -54,6 +57,7 @@
         <h3 id="gepPontja">0</h3>
 
         <button id="ujra" onclick="ujra()">Újrakezdés</button>
+        <button type="button" onclick="visszaAMenube()">Vissza a menübe</button>
     </div>
 
 </body>
