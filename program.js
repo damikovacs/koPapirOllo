@@ -5,7 +5,7 @@ let aktivFelhasznalo = null;
 
 function jatek(elem) {
     
-    document.querySelectorAll(".jatekos-valasztas").forEach((kep) => {
+    document.querySelectorAll(".jatekos-valasztas").forEach(function (kep) {
         kep.classList.toggle("kivalasztott", kep.dataset.valasztas === elem);
     });
 
@@ -58,28 +58,38 @@ function regisztracio(event) {
 
     const nev = document.getElementById("nev").value;
     const email = document.getElementById("email").value;
-    const muvelet = event.submitter?.value;
+    const muvelet = event.submitter?.value; // regisztracio vagy belepes valuet ad vissza
 
     try {
         if (muvelet === "regisztracio") {
-            if (felhasznalok.some((felhasznalo) => felhasznalo.nev === nev)) {
+            // A some truet ad vissza ha a nev megegyezik valamelyik felhasznalo nevevel
+            if (felhasznalok.some(function (felhasznalo) {
+                return felhasznalo.nev === nev;
+            })) {
                 throw new Error("Ez a név már regisztrálva van.");
             }
-            if (felhasznalok.some((felhasznalo) => felhasznalo.email === email)) {
+            // emailnel is ugyanez a borsodi szitu
+            if (felhasznalok.some(function (felhasznalo) {
+                return felhasznalo.email === email;
+            })) {
                 throw new Error("Ez az e-mail cím már regisztrálva van.");
             }
 
+            // az uj regisztralt felhasznalo pusholva lesz a felhasznalok tombbe
             aktivFelhasznalo = { nev, email, nyeresSzam: 0 };
             felhasznalok.push(aktivFelhasznalo);
         } else if (muvelet === "belepes") {
-            const felhasznalo = felhasznalok.find(
-                (felhasznalo) => felhasznalo.nev === nev && felhasznalo.email === email
-            );
+            // A find metodussal megkeressuk a felhasznalok tombben a megfelelo felhasznalot
+            const felhasznalo = felhasznalok.find(function (felhasznalo) {
+                return felhasznalo.nev === nev && felhasznalo.email === email;
+            });
 
+            // hiba ha nem talaljuk meg a felhasznalot a tombben
             if (!felhasznalo) {
                 throw new Error("A megadott névvel és e-mail címmel nincs regisztrált felhasználó.");
             }
 
+            // aktivfelhasznalo = felhasznalok tombben talalt felhasznalo
             aktivFelhasznalo = felhasznalo;
         } else {
             throw new Error("Ismeretlen művelet.");
@@ -101,7 +111,7 @@ function ujra() {
     document.getElementById("tePontod").textContent = "0";
     document.getElementById("gepPontja").textContent = "0";
     document.getElementById("eredmeny").textContent = "";
-    document.querySelectorAll(".jatekos-valasztas").forEach((kep) => {
+    document.querySelectorAll(".jatekos-valasztas").forEach(function (kep) {
         kep.classList.remove("kivalasztott");
     });
 }
